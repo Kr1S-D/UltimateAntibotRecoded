@@ -92,7 +92,24 @@ public class MainEventListener {
             return;
         }
         if (whitelistService.isWhitelisted(ip)) {
+            // Consume a pending first-join flag for whitelisted players without denying login.
+            firstJoinCheck.isDenied(ip, name);
             antiBotManager.getDynamicJoins().decrease();
+            return;
+        }
+        //
+        //FirstJoinCheck
+        //
+        if (firstJoinCheck.isDenied(ip, name)) {
+
+            e.setResult(
+                    PreLoginEvent.PreLoginComponentResult.denied(
+                            Utils.colora(
+                                    MessageManager.firstJoinMessage
+                            )
+                    )
+            );
+
             return;
         }
 
@@ -166,13 +183,6 @@ public class MainEventListener {
             return;
         }
 
-        //
-        //FirstJoinCheck
-        //
-        if (firstJoinCheck.isDenied(ip, name)) {
-            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(KComponentBuilder.colorized(MessageManager.firstJoinMessage)));
-            return;
-        }
     }
 
     @Subscribe
@@ -193,14 +203,13 @@ public class MainEventListener {
         //
         if (accountCheck.isDenied(ip, nickname)) {
             plugin.disconnect(ip, MessageManager.getAccountOnlineMessage());
-            return;
         }
         //
         //SlowJoin check
         //
         if (slowJoinCheck.isDenied(ip, nickname)) {
             blackListService.blacklist(ip, BlackListReason.STRANGE_PLAYER_SLOW_JOIN, nickname);
-            plugin.disconnect(ip, MessageManager.getSafeModeMessage());
+            player.disconnect(Utils.colora(MessageManager.getSafeModeMessage()));
             return;
         }
 
@@ -221,7 +230,6 @@ public class MainEventListener {
         }
         //Notification
         if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
-            Notificator.automaticNotification(player);
         }
     }
 
@@ -229,7 +237,6 @@ public class MainEventListener {
     public void onChat(PlayerChatEvent e) {
         String ip = Utils.getIP(e.getPlayer().getRemoteAddress());
         String nickname = e.getPlayer().getUsername();
-
         //
         //Register Check
         //
