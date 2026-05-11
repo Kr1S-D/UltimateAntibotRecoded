@@ -101,7 +101,7 @@ public class MainEventListener {
         //FirstJoinCheck
         //
         if (firstJoinCheck.isDenied(ip, name)) {
-            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(Utils.colora(MessageManager.firstJoinMessage)));
+            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(KComponentBuilder.colorized(MessageManager.firstJoinMessage)));
             return;
         }
 
@@ -195,13 +195,14 @@ public class MainEventListener {
         //
         if (accountCheck.isDenied(ip, nickname)) {
             plugin.disconnect(ip, MessageManager.getAccountOnlineMessage());
+            return;
         }
         //
         //SlowJoin check
         //
         if (slowJoinCheck.isDenied(ip, nickname)) {
             blackListService.blacklist(ip, BlackListReason.STRANGE_PLAYER_SLOW_JOIN, nickname);
-            player.disconnect(Utils.colora(MessageManager.getSafeModeMessage()));
+            plugin.disconnect(ip, MessageManager.getSafeModeMessage());
             return;
         }
 
@@ -222,6 +223,7 @@ public class MainEventListener {
         }
         //Notification
         if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
+            Notificator.automaticNotification(player);
         }
     }
 
@@ -229,6 +231,7 @@ public class MainEventListener {
     public void onChat(PlayerChatEvent e) {
         String ip = Utils.getIP(e.getPlayer().getRemoteAddress());
         String nickname = e.getPlayer().getUsername();
+
         //
         //Register Check
         //
