@@ -227,18 +227,12 @@ public class MainEventListener {
 
         //If isn't whitelisted
         if (!antiBotManager.getWhitelistService().isWhitelisted(ip)) {
-            //
             //Add to last join
             //
             antiBotManager.getJoinCache().addJoined(ip);
-            //
             //Auto Whitelist Task
             //
-            plugin.scheduleDelayedTask(
-                    new AutoWhitelistTask(plugin, ip),
-                    false,
-                    1000L * ConfigManger.playtimeForWhitelist * 60L
-            );
+            plugin.scheduleDelayedTask(new AutoWhitelistTask(plugin, ip), false, 1000L * ConfigManger.playtimeForWhitelist * 60L);
             //Remove from JoinCache after 30 Seconds (committed since cache added auto removal in JoinCache)
             //plugin.scheduleDelayedTask(() -> antiBotManager.getJoinCache().removeJoined(ip), false, 1000L * 30);
             //
@@ -248,9 +242,7 @@ public class MainEventListener {
                 VPNService.submitIP(ip, nickname);
             }
         }
-        //
         //Notification
-        //
         if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
         }
     }
