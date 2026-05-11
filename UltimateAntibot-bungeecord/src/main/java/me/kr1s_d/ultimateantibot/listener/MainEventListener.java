@@ -89,6 +89,8 @@ public class MainEventListener implements Listener {
             return;
         }
         if (whitelistService.isWhitelisted(ip)) {
+            // Consume a pending first-join flag for whitelisted players without denying login.
+            firstJoinCheck.isDenied(ip, name);
             antiBotManager.getDynamicJoins().decrease();
             return;
         }
@@ -171,14 +173,6 @@ public class MainEventListener implements Listener {
             return;
         }
 
-        //
-        //FirstJoinCheck
-        //
-        if (firstJoinCheck.isDenied(ip, name)) {
-            e.setCancelReason(KComponentBuilder.colorized(MessageManager.firstJoinMessage));
-            e.setCancelled(true);
-            return;
-        }
     }
 
     @EventHandler
@@ -186,6 +180,23 @@ public class MainEventListener implements Listener {
         ProxiedPlayer player = e.getPlayer();
         String nickname = player.getName();
         String ip = Utils.getIP(player);
+        //
+        //BlackList Check Fallback
+        //
+        if (blackListService.isBlackListed(ip)) {
+            plugin.disconnect(ip, MessageManager.getBlacklistedMessage(blackListService.getProfile(ip)));
+            return;
+        }
+        //
+        //FirstJoin Check Fallback
+        //
+        if (whitelistService.isWhitelisted(ip)) {
+            // Consume the first-join state without denying whitelisted players.
+            firstJoinCheck.isDenied(ip, nickname);
+        } else if (firstJoinCheck.isDenied(ip, nickname)) {
+            plugin.disconnect(ip, MessageManager.firstJoinMessage);
+            return;
+        }
         //
         //Packet Check
         //

@@ -92,10 +92,26 @@ public class MainEventListener {
             return;
         }
         if (whitelistService.isWhitelisted(ip)) {
+            // Consume a pending first-join flag for whitelisted players without denying login.
+            firstJoinCheck.isDenied(ip, name);
             antiBotManager.getDynamicJoins().decrease();
             return;
         }
+        //
+        //FirstJoinCheck
+        //
+        if (firstJoinCheck.isDenied(ip, name)) {
 
+            e.setResult(
+                    PreLoginEvent.PreLoginComponentResult.denied(
+                            Utils.colora(
+                                    MessageManager.firstJoinMessage
+                            )
+                    )
+            );
+
+            return;
+        }
         //
         //AntiBotMode Enable
         //
@@ -106,7 +122,6 @@ public class MainEventListener {
                 return;
             }
         }
-
         //
         // NameChangerCheck
         //
@@ -115,14 +130,12 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         //Queue Service
         //
         if (!queueService.isQueued(ip) && !blackListService.isBlackListed(ip) && !whitelistService.isWhitelisted(ip)) {
             queueService.queue(ip);
         }
-
         //
         //Legal Name Check
         //
@@ -130,7 +143,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         // Invalid Name Check
         //
@@ -138,7 +150,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         // SuperJoinCheck
         //
@@ -147,7 +158,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         //Auth Check
         //
@@ -166,18 +176,12 @@ public class MainEventListener {
             return;
         }
 
-        //
-        //FirstJoinCheck
-        //
-        if (firstJoinCheck.isDenied(ip, name)) {
-            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(KComponentBuilder.colorized(MessageManager.firstJoinMessage)));
-            return;
-        }
     }
 
     @Subscribe
     public void onPostLoginEvent(PostLoginEvent e) {
         Player player = e.getPlayer();
+
         String nickname = player.getUsername();
         String ip = Utils.getIP(player);
         //
@@ -193,14 +197,24 @@ public class MainEventListener {
         //
         if (accountCheck.isDenied(ip, nickname)) {
             plugin.disconnect(ip, MessageManager.getAccountOnlineMessage());
-            return;
         }
         //
         //SlowJoin check
         //
         if (slowJoinCheck.isDenied(ip, nickname)) {
-            blackListService.blacklist(ip, BlackListReason.STRANGE_PLAYER_SLOW_JOIN, nickname);
-            plugin.disconnect(ip, MessageManager.getSafeModeMessage());
+
+            blackListService.blacklist(
+                    ip,
+                    BlackListReason.STRANGE_PLAYER_SLOW_JOIN,
+                    nickname
+            );
+
+            player.disconnect(
+                    Utils.colora(
+                            MessageManager.getSafeModeMessage()
+                    )
+            );
+
             return;
         }
 
@@ -221,7 +235,6 @@ public class MainEventListener {
         }
         //Notification
         if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
-            Notificator.automaticNotification(player);
         }
     }
 
@@ -229,7 +242,6 @@ public class MainEventListener {
     public void onChat(PlayerChatEvent e) {
         String ip = Utils.getIP(e.getPlayer().getRemoteAddress());
         String nickname = e.getPlayer().getUsername();
-
         //
         //Register Check
         //
