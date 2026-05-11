@@ -193,17 +193,10 @@ public class MainEventListener {
         //
         userDataService.registerJoin(ip, nickname);
         //
-        // Account Check
+        //Account Check
         //
         if (accountCheck.isDenied(ip, nickname)) {
-
-            player.disconnect(
-                    Utils.colora(
-                            MessageManager.getAccountOnlineMessage()
-                    )
-            );
-
-            return;
+            plugin.disconnect(ip, MessageManager.getAccountOnlineMessage());
         }
         //
         //SlowJoin check
@@ -228,10 +221,8 @@ public class MainEventListener {
         //If isn't whitelisted
         if (!antiBotManager.getWhitelistService().isWhitelisted(ip)) {
             //Add to last join
-            //
             antiBotManager.getJoinCache().addJoined(ip);
             //Auto Whitelist Task
-            //
             plugin.scheduleDelayedTask(new AutoWhitelistTask(plugin, ip), false, 1000L * ConfigManger.playtimeForWhitelist * 60L);
             //Remove from JoinCache after 30 Seconds (committed since cache added auto removal in JoinCache)
             //plugin.scheduleDelayedTask(() -> antiBotManager.getJoinCache().removeJoined(ip), false, 1000L * 30);
