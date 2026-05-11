@@ -92,7 +92,16 @@ public class MainEventListener {
             return;
         }
         if (whitelistService.isWhitelisted(ip)) {
+            // Consume a pending first-join flag for whitelisted players without denying login.
+            firstJoinCheck.isDenied(ip, name);
             antiBotManager.getDynamicJoins().decrease();
+            return;
+        }
+        //
+        //FirstJoinCheck
+        //
+        if (firstJoinCheck.isDenied(ip, name)) {
+            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(KComponentBuilder.colorized(MessageManager.firstJoinMessage)));
             return;
         }
 
@@ -166,13 +175,6 @@ public class MainEventListener {
             return;
         }
 
-        //
-        //FirstJoinCheck
-        //
-        if (firstJoinCheck.isDenied(ip, name)) {
-            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(KComponentBuilder.colorized(MessageManager.firstJoinMessage)));
-            return;
-        }
     }
 
     @Subscribe

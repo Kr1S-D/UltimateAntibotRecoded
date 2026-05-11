@@ -87,7 +87,7 @@
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.10.1</version>
+            <version>2.14.0</version>
             <scope>compile</scope>
         </dependency>
         <!-- JSON Handler -->
@@ -108,15 +108,15 @@
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
-            <version>2.9.3</version>
+            <version>3.2.4</version>
             <scope>compile</scope>
         </dependency>
     </dependencies>
 
     <modules>
-        <module>ultimateantibot-common</module>
-        <module>ultimateantibot-spigot</module>
-        <module>ultimateantibot-bungeecord</module>
-        <module>ultimateantibot-velocity</module>
+        <module>UltimateAntibot-common</module>
+        <module>UltimateAntibot-spigot</module>
+        <module>UltimateAntibot-bungeecord</module>
+        <module>UltimateAntibot-velocity</module>
     </modules>
 </project>
