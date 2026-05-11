@@ -189,7 +189,7 @@ public class MainEventListener {
         //
         packetCheck.registerJoin(ip);
         //
-        // Connection profiles
+        //connection profiles
         //
         userDataService.registerJoin(ip, nickname);
         //
@@ -206,7 +206,7 @@ public class MainEventListener {
             return;
         }
         //
-        // SlowJoin Check
+        //SlowJoin check
         //
         if (slowJoinCheck.isDenied(ip, nickname)) {
 
@@ -224,9 +224,8 @@ public class MainEventListener {
 
             return;
         }
-        //
+
         //If isn't whitelisted
-        //
         if (!antiBotManager.getWhitelistService().isWhitelisted(ip)) {
             //
             //Add to last join
@@ -249,14 +248,10 @@ public class MainEventListener {
                 VPNService.submitIP(ip, nickname);
             }
         }
-
         //
         //Notification
         //
-        if (player.hasPermission("uab.notification.automatic")
-                && antiBotManager.isSomeModeOnline()) {
-
-            Notificator.automaticNotification(player);
+        if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
         }
     }
 
