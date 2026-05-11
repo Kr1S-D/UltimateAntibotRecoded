@@ -97,7 +97,21 @@ public class MainEventListener {
             antiBotManager.getDynamicJoins().decrease();
             return;
         }
+        //
+        //FirstJoinCheck
+        //
+        if (firstJoinCheck.isDenied(ip, name)) {
 
+            e.setResult(
+                    PreLoginEvent.PreLoginComponentResult.denied(
+                            Utils.colora(
+                                    MessageManager.firstJoinMessage
+                            )
+                    )
+            );
+
+            return;
+        }
         //
         //AntiBotMode Enable
         //
@@ -173,56 +187,72 @@ public class MainEventListener {
     @Subscribe
     public void onPostLoginEvent(PostLoginEvent e) {
         Player player = e.getPlayer();
+
         String nickname = player.getUsername();
         String ip = Utils.getIP(player);
-        //
-        //BlackList Check Fallback
-        //
-        if (blackListService.isBlackListed(ip)) {
-            plugin.disconnect(ip, MessageManager.getBlacklistedMessage(blackListService.getProfile(ip)));
-            return;
-        }
 
         //
-        //FirstJoin Check Fallback
-        //
-        if (whitelistService.isWhitelisted(ip)) {
-            // Consume the first-join state without denying whitelisted players.
-            firstJoinCheck.isDenied(ip, nickname);
-        } else if (firstJoinCheck.isDenied(ip, nickname)) {
-            plugin.disconnect(ip, MessageManager.firstJoinMessage);
-            return;
-        }
-        //
-        //Packet Check
+        // Packet Check
         //
         packetCheck.registerJoin(ip);
+
         //
-        //connection profiles
+        // Connection profiles
         //
         userDataService.registerJoin(ip, nickname);
+
         //
-        //Account Check
+        // Account Check
         //
         if (accountCheck.isDenied(ip, nickname)) {
-            plugin.disconnect(ip, MessageManager.getAccountOnlineMessage());
-            return;
-        }
-        //
-        //SlowJoin check
-        //
-        if (slowJoinCheck.isDenied(ip, nickname)) {
-            blackListService.blacklist(ip, BlackListReason.STRANGE_PLAYER_SLOW_JOIN, nickname);
-            plugin.disconnect(ip, MessageManager.getSafeModeMessage());
+
+            player.disconnect(
+                    Utils.colora(
+                            MessageManager.getAccountOnlineMessage()
+                    )
+            );
+
             return;
         }
 
+        //
+        // SlowJoin Check
+        //
+        if (slowJoinCheck.isDenied(ip, nickname)) {
+
+            blackListService.blacklist(
+                    ip,
+                    BlackListReason.STRANGE_PLAYER_SLOW_JOIN,
+                    nickname
+            );
+
+            player.disconnect(
+                    Utils.colora(
+                            MessageManager.getSafeModeMessage()
+                    )
+            );
+
+            return;
+        }
+
+        //
         //If isn't whitelisted
+        //
         if (!antiBotManager.getWhitelistService().isWhitelisted(ip)) {
+
+            //
             //Add to last join
+            //
             antiBotManager.getJoinCache().addJoined(ip);
+
+            //
             //Auto Whitelist Task
-            plugin.scheduleDelayedTask(new AutoWhitelistTask(plugin, ip), false, 1000L * ConfigManger.playtimeForWhitelist * 60L);
+            //
+            plugin.scheduleDelayedTask(
+                    new AutoWhitelistTask(plugin, ip),
+                    false,
+                    1000L * ConfigManger.playtimeForWhitelist * 60L
+            );
             //Remove from JoinCache after 30 Seconds (committed since cache added auto removal in JoinCache)
             //plugin.scheduleDelayedTask(() -> antiBotManager.getJoinCache().removeJoined(ip), false, 1000L * 30);
             //
@@ -232,8 +262,13 @@ public class MainEventListener {
                 VPNService.submitIP(ip, nickname);
             }
         }
+
+        //
         //Notification
-        if (player.hasPermission("uab.notification.automatic") && antiBotManager.isSomeModeOnline()) {
+        //
+        if (player.hasPermission("uab.notification.automatic")
+                && antiBotManager.isSomeModeOnline()) {
+
             Notificator.automaticNotification(player);
         }
     }
