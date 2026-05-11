@@ -122,7 +122,6 @@ public class MainEventListener {
                 return;
             }
         }
-
         //
         // NameChangerCheck
         //
@@ -131,14 +130,12 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         //Queue Service
         //
         if (!queueService.isQueued(ip) && !blackListService.isBlackListed(ip) && !whitelistService.isWhitelisted(ip)) {
             queueService.queue(ip);
         }
-
         //
         //Legal Name Check
         //
@@ -146,7 +143,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         // Invalid Name Check
         //
@@ -154,7 +150,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         // SuperJoinCheck
         //
@@ -163,7 +158,6 @@ public class MainEventListener {
             e.setResult(PreLoginEvent.PreLoginComponentResult.denied(blacklistMSG(ip)));
             return;
         }
-
         //
         //Auth Check
         //
@@ -190,17 +184,14 @@ public class MainEventListener {
 
         String nickname = player.getUsername();
         String ip = Utils.getIP(player);
-
         //
         // Packet Check
         //
         packetCheck.registerJoin(ip);
-
         //
         // Connection profiles
         //
         userDataService.registerJoin(ip, nickname);
-
         //
         // Account Check
         //
@@ -214,7 +205,6 @@ public class MainEventListener {
 
             return;
         }
-
         //
         // SlowJoin Check
         //
@@ -234,17 +224,14 @@ public class MainEventListener {
 
             return;
         }
-
         //
         //If isn't whitelisted
         //
         if (!antiBotManager.getWhitelistService().isWhitelisted(ip)) {
-
             //
             //Add to last join
             //
             antiBotManager.getJoinCache().addJoined(ip);
-
             //
             //Auto Whitelist Task
             //
@@ -277,7 +264,6 @@ public class MainEventListener {
     public void onChat(PlayerChatEvent e) {
         String ip = Utils.getIP(e.getPlayer().getRemoteAddress());
         String nickname = e.getPlayer().getUsername();
-
         //
         //Register Check
         //
