@@ -185,7 +185,7 @@ public class MainEventListener {
         String nickname = player.getUsername();
         String ip = Utils.getIP(player);
         //
-        // Packet Check
+        //Packet Check
         //
         packetCheck.registerJoin(ip);
         //
