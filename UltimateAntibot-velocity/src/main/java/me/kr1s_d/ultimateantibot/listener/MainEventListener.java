@@ -101,15 +101,7 @@ public class MainEventListener {
         //FirstJoinCheck
         //
         if (firstJoinCheck.isDenied(ip, name)) {
-
-            e.setResult(
-                    PreLoginEvent.PreLoginComponentResult.denied(
-                            Utils.colora(
-                                    MessageManager.firstJoinMessage
-                            )
-                    )
-            );
-
+            e.setResult(PreLoginEvent.PreLoginComponentResult.denied(Utils.colora(MessageManager.firstJoinMessage)));
             return;
         }
 
